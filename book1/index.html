@@ -92,9 +92,9 @@
 
 <section class="screen" id="s5">
   <div class="cert" id="cert">
-    <p>This certifies that</p>
+    <p>Congratulations,</p>
     <div class="who" id="who"></div>
-    <h2>IS A ROBOT BOSS</h2>
+    <h2>YOU ARE A ROBOT BOSS</h2>
     <p>You taught Boxby to listen, plan, learn, check, use tools, follow rules and work in a team.</p>
     <div class="stage" id="stamp" style="width:120px"></div>
   </div>
@@ -255,7 +255,7 @@ function hello() {
   $("hello").textContent = "Hello, " + name + "!";
   var hp = $("happy"); hp.textContent = ""; hp.appendChild(boxby(false, true)); // all parts on
   var ps = hp.firstChild._parts; for (var k in ps) ps[k].setAttribute("class", "part on");
-  $("who").textContent = name;
+  $("who").textContent = name + "!";
   var st = $("stamp"); st.textContent = ""; st.appendChild(boxby(false, false));
   // The memory code is four symbols derived from the name, so Step 2 can recompute it from the same name.
   var h = hash(name.toLowerCase()), code = $("code"); code.textContent = "";
