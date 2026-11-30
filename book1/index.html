@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wake up Boxby! | Some Learning Required</title>
+<meta name="description" content="Wake up Boxby with the ten secret symbols from Step 1: Teach Your Robot.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.png">
+<style>
+  @font-face { font-family: "Fredoka"; src: url("../fonts/Fredoka.ttf") format("truetype"); font-weight: 300 700; }
+  :root { --ink: #2b2834; --paper: #fff4e2; --stamp: #e4572e; --card: #e0a458; --white: #fffdf8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font-family: "Fredoka", system-ui, sans-serif; text-align: center; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.8rem; margin: 0.4rem 0; font-weight: 700; }
+  p { font-size: 1.2rem; line-height: 1.5; margin: 0.5rem 0; }
+  .screen { display: none; }
+  .screen.on { display: block; }
+  button, input { font: inherit; }
+  button { cursor: pointer; background: var(--white); color: var(--ink); border: 4px solid var(--ink); border-radius: 18px; padding: 0.55rem 1.2rem; font-weight: 600; font-size: 1.2rem; }
+  button.go { background: var(--stamp); color: #fff; border-color: var(--ink); }
+  button:focus-visible, input:focus-visible { outline: 4px solid #1b6ef3; outline-offset: 3px; }
+  input { width: min(100%, 360px); padding: 0.6rem 0.9rem; border: 4px solid var(--ink); border-radius: 14px; background: var(--white); font-size: 1.3rem; text-align: center; color: var(--ink); }
+  .stage { width: min(78vw, 300px); margin: 0.5rem auto; }
+  .stage svg { width: 100%; height: auto; display: block; }
+  .slots, .palette { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 1rem 0; }
+  .slots > *, .palette > * { min-width: 0; }
+  h1:focus { outline: none; }
+  .slot { background: var(--white); border: 4px dashed var(--ink); border-radius: 14px; aspect-ratio: 1; position: relative; display: grid; place-items: center; }
+  .slot.done { border-style: solid; background: #fff; }
+  .slot.next { border-color: var(--stamp); border-style: solid; }
+  .slot small { position: absolute; top: 2px; left: 8px; font-weight: 700; font-size: 0.9rem; }
+  .palette button { aspect-ratio: 1; width: 100%; padding: 6px; border-radius: 14px; display: grid; place-items: center; }
+  .slot svg, .palette svg { width: 70%; height: 70%; }
+  .msg { min-height: 1.6em; font-weight: 600; }
+  .twitch { animation: tw 0.4s; }
+  @keyframes tw { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+  .part { opacity: 0; transition: opacity 0.5s; }
+  .part.on { opacity: 1; }
+  .glitch rect.px { animation: gl 1.2s steps(2) infinite; }
+  @keyframes gl { 0% { transform: translate(0,0); } 50% { transform: translate(6px,-4px); } 100% { transform: translate(-5px,3px); } }
+  .cert { background: #fff; color: #000; border: 8px double #000; border-radius: 24px; padding: 1.5rem 1rem; margin: 1rem 0; }
+  .cert h2 { font-size: 2.2rem; margin: 0.2rem 0; letter-spacing: 0.1em; }
+  .cert .who { font-size: 2.2rem; font-weight: 700; margin: 0.6rem 0; border-bottom: 3px solid #000; padding-bottom: 0.2rem; word-break: break-word; }
+  .code { display: flex; justify-content: center; gap: 10px; margin: 1rem 0; }
+  .code div { width: 68px; height: 68px; background: var(--white); border: 4px solid var(--ink); border-radius: 12px; display: grid; place-items: center; }
+  .code svg { width: 70%; height: 70%; }
+  .small { font-size: 0.95rem; opacity: 0.85; }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; background: #fff; padding: 6px; z-index: 5; }
+  @media (prefers-reduced-motion: reduce) { .part { transition: none; } .glitch rect.px, .twitch { animation: none; } }
+  @media print {
+    body { background: #fff; } main > *:not(#s5) { display: none !important; }
+    #s5 { display: block !important; } #s5 .noprint { display: none; } .cert { border-color: #000; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
+
+<section class="screen on" id="s1" aria-live="polite">
+  <div class="stage" id="sleepy"></div>
+  <h1>Boxby is asleep.</h1>
+  <p>Zzz... Type your name to start.</p>
+  <p><label for="nm" class="small">Your name</label><br><input id="nm" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false"></p>
+  <p><button class="go" id="start" type="button">Wake him up</button></p>
+  <p class="small">Nothing you type leaves this page. It is not saved or sent anywhere.</p>
+</section>
+
+<section class="screen" id="s2">
+  <h1>The ten secret symbols</h1>
+  <p id="ask">Tap the symbol you found in chapter 1.</p>
+  <div class="slots" id="slots" aria-label="Your symbols so far"></div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="palette" id="palette"></div>
+</section>
+
+<section class="screen" id="s3">
+  <h1>Boxby is waking up...</h1>
+  <div class="stage" id="boot"></div>
+  <p id="bootmsg" role="status">Starting...</p>
+</section>
+
+<section class="screen" id="s4">
+  <div class="stage" id="happy"></div>
+  <h1 id="hello">Hello!</h1>
+  <p>Thank you for teaching me:</p>
+  <p style="text-align:left;max-width:460px;margin:0.5rem auto"><strong>Say it clearly.</strong> Small steps. Learn from examples. Guess and check. Look, think, do. Use tools. Rules and fences. Teamwork.</p>
+  <p><button class="go" data-next="s5" type="button">See my certificate</button></p>
+</section>
+
+<section class="screen" id="s5">
+  <div class="cert" id="cert">
+    <p>This certifies that</p>
+    <div class="who" id="who"></div>
+    <h2>IS A ROBOT BOSS</h2>
+    <p>They taught Boxby to listen, plan, learn, check, use tools, follow rules and work in a team.</p>
+    <div class="stage" id="stamp" style="width:120px"></div>
+  </div>
+  <p class="noprint"><button type="button" id="print">Print it (black and white)</button></p>
+  <p class="noprint"><button class="go" data-next="s6" type="button">Next</button></p>
+</section>
+
+<section class="screen" id="s6">
+  <h1>Your memory code</h1>
+  <p>Draw these four symbols in the Memory code box on the Wake-Up page of your book. You need them for Step 2!</p>
+  <div class="code" id="code" aria-label="Memory code"></div>
+  <p><button class="go" data-next="s7" type="button">Next</button></p>
+</section>
+
+<section class="screen" id="s7">
+  <div class="stage glitch" id="glitch"></div>
+  <h1>Wait... something is wrong!</h1>
+  <p style="font-family:monospace;font-size:1.3rem">Help. I'm in pieces. N.</p>
+  <p>Someone is lost inside the computer! <strong>Step 2 starts here.</strong></p>
+  <p class="small"><button type="button" id="again">Start again</button></p>
+</section>
+
+</main>
+<script>
+"use strict";
+// No cookies, no storage, no network requests, no tracking: everything lives in memory on this page.
+var SYM = ["star", "circle", "triangle", "square", "heart", "diamond", "moon", "drop", "cross", "arrow"];
+var NAMES = {star: "star", circle: "circle", triangle: "triangle", square: "square", heart: "heart", diamond: "diamond", moon: "moon", drop: "drop", cross: "cross", arrow: "arrow"};
+var NS = "http://www.w3.org/2000/svg";
+
+function el(tag, attrs, parent) {
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+var LINE = {fill: "#fffdf8", stroke: "#2b2834", "stroke-width": 7, "stroke-linejoin": "round", "stroke-linecap": "round"};
+function sty(extra) { var o = {}, k; for (k in LINE) o[k] = LINE[k]; for (k in extra || {}) o[k] = extra[k]; return o; }
+function pts(a) { return a.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "); }
+
+// The ten symbols, drawn as SVG inside a 100 x 100 box (never emoji).
+function symbolSvg(kind) {
+  var s = el("svg", {viewBox: "0 0 100 100", role: "img", "aria-label": NAMES[kind]});
+  var c = 50, r = 38, i, p;
+  if (kind === "star") { p = []; for (i = 0; i < 10; i++) { var rr = i % 2 ? r * 0.45 : r; var a = (-90 + i * 36) * Math.PI / 180; p.push([c + rr * Math.cos(a), c + rr * Math.sin(a)]); } el("polygon", sty({points: pts(p)}), s); }
+  else if (kind === "circle") el("circle", sty({cx: c, cy: c, r: r}), s);
+  else if (kind === "triangle") el("polygon", sty({points: pts([[c, c - r], [c + r * 0.95, c + r * 0.75], [c - r * 0.95, c + r * 0.75]])}), s);
+  else if (kind === "square") el("rect", sty({x: c - r * 0.85, y: c - r * 0.85, width: r * 1.7, height: r * 1.7}), s);
+  else if (kind === "heart") { p = []; for (i = 0; i < 360; i += 6) { var t = i * Math.PI / 180; p.push([c + r * 0.062 * 16 * Math.sin(t) * Math.pow(Math.sin(t), 2), c - r * 0.062 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) + r * 0.1]); } el("polygon", sty({points: pts(p)}), s); }
+  else if (kind === "diamond") el("polygon", sty({points: pts([[c, c - r], [c + r * 0.7, c], [c, c + r], [c - r * 0.7, c]])}), s);
+  else if (kind === "moon") el("path", sty({d: "M62 12 A38 38 0 1 0 62 88 A30 30 0 1 1 62 12 Z"}), s);
+  else if (kind === "drop") { p = [[c, c - r * 1.1]]; for (i = -20; i <= 200; i += 10) { var q = i * Math.PI / 180; p.push([c + r * 0.75 * Math.cos(q), c + r * 0.25 + r * 0.75 * Math.sin(q)]); } el("polygon", sty({points: pts(p)}), s); }
+  else if (kind === "cross") { var a1 = r * 0.35, b1 = r; el("polygon", sty({points: pts([[c - a1, c - b1], [c + a1, c - b1], [c + a1, c - a1], [c + b1, c - a1], [c + b1, c + a1], [c + a1, c + a1], [c + a1, c + b1], [c - a1, c + b1], [c - a1, c + a1], [c - b1, c + a1], [c - b1, c - a1], [c - a1, c - a1]])}), s); }
+  else el("polygon", sty({points: pts([[c - r, c - r * 0.3], [c, c - r * 0.3], [c, c - r * 0.85], [c + r, c], [c, c + r * 0.85], [c, c + r * 0.3], [c - r, c + r * 0.3]])}), s);
+  return s;
+}
+
+// Boxby, drawn by code. Each upgrade is a group with class "part" so the boot screen can switch them on.
+function boxby(asleep, parts) {
+  var s = el("svg", {viewBox: "0 0 300 400", role: "img", "aria-label": asleep ? "Boxby, asleep" : "Boxby the robot"});
+  var g = el("g", {}, s), P = {};
+  function part(name) { var e = el("g", {"class": "part" + (parts ? "" : " on")}, s); P[name] = e; return e; }
+  // legs and body
+  el("rect", sty({x: 105, y: 290, width: 30, height: 70, rx: 8}), g); el("rect", sty({x: 165, y: 290, width: 30, height: 70, rx: 8}), g);
+  el("ellipse", sty({cx: 112, cy: 368, rx: 34, ry: 16}), g); el("ellipse", sty({cx: 188, cy: 368, rx: 34, ry: 16}), g);
+  el("rect", sty({x: 85, y: 190, width: 130, height: 110, rx: 10}), g);
+  el("rect", sty({x: 40, y: 195, width: 36, height: 80, rx: 18}), g); el("rect", sty({x: 224, y: 195, width: 36, height: 80, rx: 18}), g);
+  // head, antenna and face
+  el("line", sty({x1: 150, y1: 40, x2: 150, y2: 62}), g); el("circle", sty({cx: 150, cy: 32, r: 12}), g);
+  el("rect", sty({x: 70, y: 60, width: 160, height: 135, rx: 16}), g);
+  el("rect", sty({x: 88, y: 78, width: 124, height: 95, rx: 22}), g);
+  if (asleep) {
+    el("path", sty({d: "M108 120 Q122 132 136 120", fill: "none"}), g); el("path", sty({d: "M164 120 Q178 132 192 120", fill: "none"}), g);
+    el("path", sty({d: "M132 150 Q150 162 168 150", fill: "none"}), g);
+    var z = el("text", {x: 232, y: 60, "font-size": 34, "font-weight": 700, fill: "#2b2834"}, s); z.textContent = "Z z";
+  } else {
+    el("circle", sty({cx: 122, cy: 122, r: 14, fill: "#2b2834"}), g); el("circle", sty({cx: 178, cy: 122, r: 14, fill: "#2b2834"}), g);
+    el("path", sty({d: "M126 150 Q150 170 174 150", fill: "none"}), g);
+  }
+  if (parts) {
+    var e = part("ears"); el("ellipse", sty({cx: 62, cy: 128, rx: 12, ry: 24}), e); el("ellipse", sty({cx: 238, cy: 128, rx: 12, ry: 24}), e);
+    e = part("speech"); el("rect", sty({x: 112, y: 214, width: 76, height: 36, rx: 8}), e); el("text", {x: 150, y: 238, "text-anchor": "middle", "font-size": 18, "font-weight": 700, fill: "#2b2834"}, e).textContent = "Hello!";
+    e = part("gears"); el("circle", sty({cx: 98, cy: 270, r: 12}), e); el("circle", sty({cx: 202, cy: 270, r: 12}), e);
+    e = part("eyes"); el("circle", sty({cx: 122, cy: 122, r: 22, fill: "none"}), e); el("circle", sty({cx: 178, cy: 122, r: 22, fill: "none"}), e);
+    e = part("light"); el("circle", sty({cx: 150, cy: 10, r: 14, fill: "#f6d860"}), e);
+    e = part("glass"); el("circle", sty({cx: 36, cy: 120, r: 28, fill: "none"}), e); el("line", sty({x1: 36, y1: 148, x2: 48, y2: 200}), e);
+    e = part("wheels"); el("circle", sty({cx: 112, cy: 372, r: 26}), e); el("circle", sty({cx: 188, cy: 372, r: 26}), e);
+    e = part("belt"); el("rect", sty({x: 85, y: 268, width: 130, height: 18, rx: 6}), e); el("rect", sty({x: 135, y: 262, width: 30, height: 30, rx: 5}), e);
+    e = part("badge"); el("circle", sty({cx: 190, cy: 220, r: 12}), e);
+    e = part("friends"); [30, 270].forEach(function (x) { el("rect", sty({x: x - 18, y: 320, width: 36, height: 36, rx: 6}), e); el("circle", sty({cx: x - 6, cy: 334, r: 3, fill: "#2b2834"}), e); el("circle", sty({cx: x + 6, cy: 334, r: 3, fill: "#2b2834"}), e); });
+  }
+  s._parts = P;
+  return s;
+}
+
+function show(id) {
+  var all = document.querySelectorAll(".screen");
+  for (var i = 0; i < all.length; i++) all[i].className = "screen" + (all[i].id === id ? " on" : "");
+  window.scrollTo(0, 0);
+  var h = document.querySelector("#" + id + " h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({preventScroll: true}); }
+}
+function $(id) { return document.getElementById(id); }
+var name = "", step = 0, bootTimer = 0;
+
+$("sleepy").appendChild(boxby(true, false));
+$("start").onclick = function () {
+  name = $("nm").value.replace(/\s+/g, " ").trim();
+  if (!name) { $("nm").focus(); $("nm").setAttribute("placeholder", "Please type your name"); return; }
+  step = 0; buildSlots(); show("s2");
+};
+$("nm").addEventListener("keydown", function (e) { if (e.key === "Enter") $("start").click(); });
+
+function buildSlots() {
+  var sl = $("slots"), pal = $("palette"), i;
+  sl.textContent = ""; pal.textContent = "";
+  for (i = 0; i < 10; i++) {
+    var d = document.createElement("div"); d.className = "slot" + (i === 0 ? " next" : ""); d.id = "slot" + i;
+    var n = document.createElement("small"); n.textContent = String(i + 1); d.appendChild(n); sl.appendChild(d);
+  }
+  var order = SYM.slice(); // a fixed, shuffled order so the palette does not give the answer away
+  [5, 2, 8, 0, 9, 3, 7, 1, 6, 4].forEach(function (k, j) { order[j] = SYM[k]; });
+  order.forEach(function (kind) {
+    var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", NAMES[kind]); b.appendChild(symbolSvg(kind));
+    b.onclick = function () { tap(kind, b); }; pal.appendChild(b);
+  });
+  $("ask").textContent = "Tap the symbol you found in chapter 1."; $("msg").textContent = "";
+}
+function tap(kind, btn) {
+  if (kind === SYM[step]) {
+    var slot = $("slot" + step); slot.className = "slot done"; slot.appendChild(symbolSvg(kind));
+    step++; $("msg").textContent = "";
+    if (step === 10) { boot(); return; }
+    $("slot" + step).className = "slot next"; $("ask").textContent = "Now the symbol from chapter " + (step + 1) + ".";
+  } else {
+    $("msg").textContent = "Boxby's ear twitches. Not that one. Look in your book again!";
+    btn.className = ""; void btn.offsetWidth; btn.className = "twitch";
+  }
+}
+
+var STAGES = [["ears", "listening ears"], ["speech", "a speech panel"], ["gears", "gears"], ["eyes", "camera eyes"], ["light", "a thinking light"],
+              ["glass", "a magnifying glass"], ["wheels", "hands and wheels"], ["belt", "a toolbelt"], ["badge", "a rule badge"], ["friends", "robot friends"]];
+function boot() {
+  show("s3");
+  var host = $("boot"); host.textContent = "";
+  var svg = boxby(false, true); host.appendChild(svg);
+  var i = 0, reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function next() {
+    if (i < STAGES.length) {
+      svg._parts[STAGES[i][0]].setAttribute("class", "part on");
+      $("bootmsg").textContent = "Loading " + STAGES[i][1] + "...";
+      i++; bootTimer = setTimeout(next, reduce ? 150 : 700);
+    } else { $("bootmsg").textContent = "Done!"; bootTimer = setTimeout(hello, reduce ? 200 : 900); }
+  }
+  next();
+}
+function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+function hello() {
+  $("hello").textContent = "Hello, " + name + "!";
+  var hp = $("happy"); hp.textContent = ""; hp.appendChild(boxby(false, true)); // all parts on
+  var ps = hp.firstChild._parts; for (var k in ps) ps[k].setAttribute("class", "part on");
+  $("who").textContent = name;
+  var st = $("stamp"); st.textContent = ""; st.appendChild(boxby(false, false));
+  // The memory code is four symbols derived from the name, so Step 2 can recompute it from the same name.
+  var h = hash(name.toLowerCase()), code = $("code"); code.textContent = "";
+  var pool = SYM.slice();
+  for (var j = 0; j < 4; j++) { var d = document.createElement("div"); d.appendChild(symbolSvg(pool.splice((h >>> (j * 5)) % pool.length, 1)[0])); code.appendChild(d); }
+  show("s4");
+}
+document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-next]"); if (t) show(t.getAttribute("data-next")); });
+$("print").onclick = function () { window.print(); };
+
+// Cliffhanger art: Boxby falls apart into pixels.
+(function () {
+  var s = el("svg", {viewBox: "0 0 300 300", role: "img", "aria-label": "Boxby turning into pixels"}), x, y, seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  for (y = 0; y < 10; y++) for (x = 0; x < 10; x++) {
+    if (rnd() < 0.18 + Math.abs(x - 4.5) * 0.04) continue;
+    var r = el("rect", {"class": "px", x: 30 + x * 24 + (rnd() * 8 - 4), y: 30 + y * 24 + (rnd() * 8 - 4), width: 20, height: 20, fill: rnd() < 0.5 ? "#2b2834" : "#e4572e", style: "animation-delay:" + (rnd()).toFixed(2) + "s"}, s);
+  }
+  $("glitch").appendChild(s);
+})();
+$("again").onclick = function () { clearTimeout(bootTimer); name = ""; $("nm").value = ""; show("s1"); };
+</script>
+</body>
+</html>
