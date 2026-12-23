@@ -35,8 +35,9 @@
   h1 { font-size: 1.6rem; margin: 1.2rem 0 0.4rem; font-weight: 600; }
   p { font-size: 1.15rem; line-height: 1.5; margin: 0.4rem 0; }
   .books { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 1.6rem; }
-  .books .book { display: block; width: 160px; color: var(--ink); text-decoration: none; font-weight: 600; }
+  .books .book { text-decoration: none; display: block; width: 160px; color: var(--ink); text-decoration: none; font-weight: 600; }
   .books img { width: 100%; height: auto; border: 4px solid var(--ink); border-radius: 10px; display: block; margin-bottom: 0.4rem; }
+  .books .book:focus-visible { outline: 4px solid #1b6ef3; outline-offset: 4px; }
 </style>
 </head>
 <body>
@@ -45,9 +46,9 @@
   <h1>A coloring and activity series</h1>
   <p>Three books where you teach a very literal robot how to help.</p>
   <div class="books">
-    <div class="book"><img src="assets/book1-cover.jpg" alt="Step 1: Teach Your Robot, book cover">Step 1: Teach Your Robot</div>
-    <div class="book"><img src="assets/book2-cover.jpg" alt="Step 2: Explore Your Computer, book cover">Step 2: Explore Your Computer</div>
-    <div class="book"><img src="assets/book3-cover.jpg" alt="Step 3: Connect to the World, book cover">Step 3: Connect to the World</div>
+    <a class="book" href="https://www.amazon.com/Some-Learning-Required-Coloring-Activity/dp/B0HTNCGR5C" rel="noopener"><img src="assets/book1-cover.jpg" alt="Step 1: Teach Your Robot, book cover">Step 1: Teach Your Robot</a>
+    <a class="book" href="https://www.amazon.com/Some-Learning-Required-Computer-Coloring/dp/B0HTQQ5ZYG" rel="noopener"><img src="assets/book2-cover.jpg" alt="Step 2: Explore Your Computer, book cover">Step 2: Explore Your Computer</a>
+    <a class="book" href="https://www.amazon.com/Some-Learning-Required-Coloring-Activity/dp/B0HV2DB5BB" rel="noopener"><img src="assets/book3-cover.jpg" alt="Step 3: Connect to the World, book cover">Step 3: Connect to the World</a>
   </div>
 </main>
 </body>
